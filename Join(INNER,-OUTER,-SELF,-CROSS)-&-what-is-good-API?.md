@@ -159,3 +159,42 @@ Index를 활용하는게 항상 좋을까요? 인덱스를 활용한 접근은 �
 ## Execution
 
 최소의 코스트를 찾으면 엔진(mysql의 InnoDB)에게 플랜을 넘겨주고 엔진에서 하드에 접근해서 메모리에 올려줍니다.
+
+---
+
+# 좋은 API 설계란?
+
+좋은 api란 예측 가능하고, 안전하며 시스템 리소스를 고려합니다.
+
+
+## Resource-Oriented Naming (REST Principles)
+
+좋은 api는 명사로 리소스를 구분할 수 있고 동사로 HTTP methods를 사용하는 겁니다.
+
+* **Bad:** `GET /getCustomerById?id=5` or `POST /updateCustomerAddress`
+* **Good:** `GET /customers/5` (Retrieves customer 5) or `PUT /customers/5/address` (Updates the address of customer 5)
+
+이렇게 하면 프론트 개발자들이 문서를 읽지 않고도 직관적으로 endpoint를 찾을 수 있습니다.
+
+
+## Meaningful HTTP Status Codes
+
+어플리케이션이 자바 에러를 뱉는다면, 스프링이 자동으로 500 Internal Server Error를 보여줍니다. 이처럼 좋은 API는 에러를 캐치하고 의미있는 HTTP 코드로 변환해줍니다.
+
+* **200 OK:** 성공
+* **201 Created:** 새로운 리소스가 성공적으로 저장됨
+* **400 Bad Request:** 잘못된 url 또는 적합하지 않은 데이터 입력
+* **404 Not Found:** 리소스를 찾지 못함 `GET /customers/9999999` -> 해당 키를 가진 고객 없음
+* **500 Internal Server Error:** 서버에서 에러가 터졌을 때
+
+## Strict Boundary Control (DTOs)
+
+좋은 api는 절대 entity를 노출하지 않습니다. 각 api에 사용되는 DTO를 만들어서 반환해야합니다. 예를 들어 `GET /customers/1`이 고객 정보 확인일 때, 보여줘서는 안되는 비번이나 상태(보여줘야하면 반환해야하지만) 등을 보내면 안됩니다. 또한 여기서 naming_convention이 혼용 되는 경우 바꿔줍니다(db는 주로 snake_case, javascript는 주로 camelCase).
+
+
+## Pagination and Resource Limits
+
+좋은 api는 과부하를 방지합니다. 만약 단순히 `GET /orders`를 호출한다면, 테이블의 모든 데이터를 가져와서 서버의 메모리를 순식간에 전부 차지할 수 있습니다. 또한 이 데이터를 전부 반환하는데 네트워크 대역폭도 많이 차지합니다.
+
+견고한 api를 위해서는 페이지네이션이 필수적입니다.
+`GET /orders?page=1&size=50` 같은 api는 sql query에 적당한 양만큼을 설정해주고 서버와 db, 네트워크 리소스들을 덜 사용하게 해줍니다.
