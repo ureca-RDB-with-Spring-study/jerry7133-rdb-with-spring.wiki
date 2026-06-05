@@ -65,7 +65,7 @@ Weakest                                    Strongest
     ├── SNAPSHOT ISOLATION  ← PostgreSQL SI   │
     └── SERIALIZABLE        ← PostgreSQL SSI  │
 Strongest                                  Weakest
-         performance cost →
+       performance                    cost →
 ```
 
 **각 단계의 이상 현상:**
